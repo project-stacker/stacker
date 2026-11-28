@@ -135,7 +135,7 @@ require (
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261123191846-1e707ab9fbc2 // indirect
 	google.golang.org/grpc v1.85.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
-	machinerun.io/atomfs v1.2.2
+	machinerun.io/atomfs v1.3.1
 )
 
 replace github.com/klauspost/compress => github.com/klauspost/compress v1.18.0
