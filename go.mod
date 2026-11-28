@@ -136,7 +136,7 @@ require (
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20260825221802-da73d73af1c5 // indirect
 	google.golang.org/grpc v1.83.2 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
-	machinerun.io/atomfs v1.2.2
+	machinerun.io/atomfs v1.3.1
 )
 
 replace golang.org/x/net => golang.org/x/net v0.60.0
