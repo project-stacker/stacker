@@ -43,6 +43,7 @@ function write_containerd_config() {
         -e "/io.containerd.service.v1.diff-service/,/^  \[plugins\./ s|^    default = .*|    default = ['erofs', 'walking']|" \
         -e "/io.containerd.differ.v1.erofs/,/^  \[plugins\./ s|^    mkfs_options = .*|    mkfs_options = ['--sort=none']|" \
         -e "/io.containerd.snapshotter.v1.erofs/,/^  \[plugins\./ s|^    root_path = .*|    root_path = '$TEST_TMPDIR/containerd-erofs'|" \
+        -e "s|sandbox = 'registry.k8s.io/pause:3.10.2'|sandbox = 'ghcr.io/project-stacker/pause:3.10.2'|" \
         "$config_file"
 
     cat >> "$config_file" <<EOF
