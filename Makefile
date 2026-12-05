@@ -46,6 +46,9 @@ REGCLIENT := $(TOOLS_D)/bin/regctl
 REGCLIENT_VERSION := v0.5.1
 SKOPEO = $(TOOLS_D)/bin/skopeo
 export SKOPEO_VERSION = 1.13.0
+CONTAINERD = $(TOOLS_D)/bin/containerd
+CTR = $(TOOLS_D)/bin/ctr
+CONTAINERD_VERSION := v2.3.3
 BATS = $(TOOLS_D)/bin/bats
 BATS_VERSION := v1.13.0
 BATS_VERSION_STAMP := $(TOOLS_D)/.bats-$(BATS_VERSION)
@@ -149,7 +152,7 @@ $(GO_TEST): $(LINT) $(GO_SRC) go.mod go.sum
 	@touch $@
 
 .PHONY: download-tools
-download-tools: $(GOLANGCI_LINT) $(REGCLIENT) $(ZOT) $(BATS) $(UMOCI) $(SKOPEO)
+download-tools: $(GOLANGCI_LINT) $(REGCLIENT) $(ZOT) $(BATS) $(UMOCI) $(SKOPEO) $(CONTAINERD)
 
 $(GOLANGCI_LINT):
 	@[ -x $(GOLANGCI_LINT) ] || \
@@ -169,6 +172,15 @@ $(REGCLIENT):
 
 $(ZOT):
 	$(call dlbin,$@,https://github.com/project-zot/zot/releases/download/$(ZOT_VERSION)/zot-linux-$(GOARCH)-minimal)
+
+$(CONTAINERD):
+	@set -e; mkdir -p "$(TOOLS_D)/bin"; \
+	tmpdir=$$(mktemp -d); \
+	$(call dlbin,$$tmpdir/containerd.tar.gz,https://github.com/containerd/containerd/releases/download/$(CONTAINERD_VERSION)/containerd-$(CONTAINERD_VERSION:v%=%)-linux-$(GOARCH).tar.gz); \
+	tar -xzf $$tmpdir/containerd.tar.gz -C $$tmpdir; \
+	cp $$tmpdir/bin/containerd $(CONTAINERD); \
+	cp $$tmpdir/bin/ctr $(CTR); \
+	rm -rf $$tmpdir;
 
 $(SKOPEO):
 	@set -e; mkdir -p "$(TOOLS_D)/bin"; \

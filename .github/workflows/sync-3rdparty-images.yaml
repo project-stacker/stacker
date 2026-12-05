@@ -32,3 +32,4 @@ jobs:
             dest="ghcr.io/${{ github.repository_owner }}/$n"
             oras cp --debug --no-tty public.ecr.aws/docker/library/$n $dest
           done
+          oras cp --debug --no-tty registry.k8s.io/pause:3.10.2 ghcr.io/${{ github.repository_owner }}/pause:3.10.2
