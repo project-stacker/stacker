@@ -1,6 +1,6 @@
 module stackerbuild.io/stacker
 
-go 1.26.11
+go 1.26.12
 
 require (
 	github.com/anmitsu/go-shlex v0.0.0-20200514113438-38f4b401e2be

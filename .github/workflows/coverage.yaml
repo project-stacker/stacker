@@ -9,7 +9,7 @@ on:
         type: string
         description: 'Stringified JSON object listing go versions'
         default: >-
-          ["1.26.11"]
+          ["1.26.12"]
       privilege-level:
         required: false
         type: string
