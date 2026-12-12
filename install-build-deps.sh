@@ -55,6 +55,7 @@ COMMON_DEBS=(
 	parallel
 	pkg-config
 	psmisc
+	runc
 	shellcheck
 	squashfs-tools
 	squashfuse
