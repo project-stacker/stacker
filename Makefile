@@ -48,6 +48,7 @@ SKOPEO = $(TOOLS_D)/bin/skopeo
 export SKOPEO_VERSION = 1.13.0
 CONTAINERD = $(TOOLS_D)/bin/containerd
 CTR = $(TOOLS_D)/bin/ctr
+CSHIM = $(TOOLS_D)/bin/containerd-shim-runc-v2
 CONTAINERD_VERSION := v2.3.3
 BATS = $(TOOLS_D)/bin/bats
 BATS_VERSION := v1.13.0
@@ -174,13 +175,13 @@ $(ZOT):
 	$(call dlbin,$@,https://github.com/project-zot/zot/releases/download/$(ZOT_VERSION)/zot-linux-$(GOARCH)-minimal)
 
 $(CONTAINERD):
-	@set -e; mkdir -p "$(TOOLS_D)/bin"; \
-	tmpdir=$$(mktemp -d); \
+	@set -e; mkdir -p "$(TOOLS_D)/bin"; mkdir -p "$(TOOLS_D)/dl"; \
+	tmpdir=$(TOOLS_D)/dl; \
 	$(call dlbin,$$tmpdir/containerd.tar.gz,https://github.com/containerd/containerd/releases/download/$(CONTAINERD_VERSION)/containerd-$(CONTAINERD_VERSION:v%=%)-linux-$(GOARCH).tar.gz); \
 	tar -xzf $$tmpdir/containerd.tar.gz -C $$tmpdir; \
 	cp $$tmpdir/bin/containerd $(CONTAINERD); \
 	cp $$tmpdir/bin/ctr $(CTR); \
-	rm -rf $$tmpdir;
+	cp $$tmpdir/bin/containerd-shim-runc-v2 $(CSHIM);
 
 $(SKOPEO):
 	@set -e; mkdir -p "$(TOOLS_D)/bin"; \
