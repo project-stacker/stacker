@@ -23,6 +23,15 @@ func validateRootsDirName(rootsDir string) error {
 	return nil
 }
 
+// validateStorageType makes sure the storage type is overlay, the only one left.
+func validateStorageType(storageType string) error {
+	if storageType != "overlay" {
+		return errors.Errorf("invalid storage type %q, only \"overlay\" is supported", storageType)
+	}
+
+	return nil
+}
+
 func validateBuildFailureFlags(ctx *cli.Context) error {
 	if ctx.Bool("shell-fail") {
 		askedFor := ctx.String("on-run-failure")

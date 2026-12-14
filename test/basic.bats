@@ -195,6 +195,23 @@ EOF
     echo $output | grep "forbidden"
 }
 
+@test "invalid storage-type should fail" {
+    cat > stacker.yaml <<"EOF"
+busybox:
+    from:
+        type: oci
+        url: ${{BUSYBOX_OCI}}
+    run: |
+        touch /foo
+EOF
+    bad_stacker --storage-type btrfs build --substitute BUSYBOX_OCI=${BUSYBOX_OCI}
+    [ "$status" -eq 1 ]
+    echo $output | grep "invalid storage type"
+
+    # the rejected value must not stick, the default has to keep working
+    stacker build --substitute BUSYBOX_OCI=${BUSYBOX_OCI}
+}
+
 @test "use colons in layer name should fail" {
     local tmpd=$(pwd)
     cat > stacker.yaml <<"EOF"

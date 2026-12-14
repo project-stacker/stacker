@@ -305,6 +305,10 @@ func main() {
 		}
 
 		config.StorageType = ctx.String("storage-type")
+		err = validateStorageType(config.StorageType)
+		if err != nil {
+			return err
+		}
 
 		// For reproducible builds
 		if sde := os.Getenv("SOURCE_DATE_EPOCH"); sde != "" {
