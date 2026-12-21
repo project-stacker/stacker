@@ -291,3 +291,25 @@ same:
 EOF
     bad_stacker build -f b.yaml --substitute BUSYBOX_OCI=${BUSYBOX_OCI} | grep "duplicate layer name"
 }
+
+@test "missing substitution in a prerequisite names the file" {
+    cat > a.yaml <<"EOF"
+one:
+    from:
+        type: oci
+        url: ${{BUSYBOX_OCI}}
+    run: |
+        touch /${{A}}
+EOF
+    cat > b.yaml <<"EOF"
+config:
+    prerequisites:
+        - ./a.yaml
+two:
+    from:
+        type: built
+        tag: one
+EOF
+    bad_stacker build -f b.yaml --substitute BUSYBOX_OCI=${BUSYBOX_OCI}
+    echo $output | grep "a.yaml: no value for substitution A"
+}

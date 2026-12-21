@@ -241,7 +241,7 @@ func NewStackerfile(stackerfile string, validateHash bool, substitutions []strin
 
 	content, err := substitute(string(raw), substitutions)
 	if err != nil {
-		return nil, err
+		return nil, errors.Wrapf(err, "couldn't apply substitutions to stacker file %s", stackerfile)
 	}
 
 	sf.AfterSubstitutions = content

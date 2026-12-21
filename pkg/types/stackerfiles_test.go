@@ -60,3 +60,19 @@ func TestNewStackerFilesPrerequisiteCycle(t *testing.T) {
 	_, err = NewStackerFiles([]string{self}, false, nil)
 	assert.EqualError(err, fmt.Sprintf("prerequisite cycle detected: %s -> %s", self, self))
 }
+
+func TestNewStackerFilesMissingSubstitution(t *testing.T) {
+	assert := assert.New(t)
+	dir := t.TempDir()
+
+	// only the prerequisite uses the substitution
+	a := filepath.Join(dir, "a.yaml")
+	content := "a:\n  from:\n    type: docker\n    url: ${{A}}\n"
+	if err := os.WriteFile(a, []byte(content), 0644); err != nil {
+		t.Fatalf("couldn't write stackerfile: %s", err)
+	}
+	b := writeStackerfile(t, dir, "b", "a.yaml")
+
+	_, err := NewStackerFiles([]string{b}, false, nil)
+	assert.EqualError(err, fmt.Sprintf("couldn't apply substitutions to stacker file %s: no value for substitution A", a))
+}
