@@ -17,3 +17,13 @@ load helpers
         stacker check
     fi
 }
+
+@test "stacker check says when newuidmap and newgidmap are missing" {
+    require_privilege unpriv
+
+    # a PATH without them is the same as not having them installed
+    run sudo -u $SUDO_USER env PATH=/nonexistent "${ROOT_DIR}/stacker" check
+    echo "$output"
+    [ "$status" -ne 0 ]
+    echo "$output" | grep "newuidmap and newgidmap must both be in PATH"
+}
