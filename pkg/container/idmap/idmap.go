@@ -1,8 +1,11 @@
 package idmap
 
 import (
+	"os"
+	"os/exec"
 	"os/user"
 	"strconv"
+	"strings"
 
 	"github.com/lxc/incus/v7/shared/idmap"
 	"github.com/pkg/errors"
@@ -16,9 +19,37 @@ func ResolveCurrentIdmapSet() (*idmap.Set, error) {
 	return resolveIdmapSet(currentUser)
 }
 
+// subidUnsupportedReason says why idmap.NewSetFromSystem returned
+// ErrSubidUnsupported. It does that when newuidmap or newgidmap is not in
+// PATH, or when /etc/subuid or /etc/subgid does not exist.
+func subidUnsupportedReason(subuid, subgid string) error {
+	for _, bin := range []string{"newuidmap", "newgidmap"} {
+		if path, _ := exec.LookPath(bin); path == "" {
+			return errors.Errorf("newuidmap and newgidmap must both be in PATH (on Debian/Ubuntu, install the uidmap package)")
+		}
+	}
+
+	missing := []string{}
+	for _, file := range []string{subuid, subgid} {
+		if _, err := os.Lstat(file); os.IsNotExist(err) {
+			missing = append(missing, file)
+		}
+	}
+	if len(missing) > 0 {
+		return errors.Errorf("%s not found", strings.Join(missing, " and "))
+	}
+
+	return nil
+}
+
 func resolveIdmapSet(user *user.User) (*idmap.Set, error) {
 	idmapSet, err := idmap.NewSetFromSystem(user.Username)
 	if err != nil {
+		if errors.Is(err, idmap.ErrSubidUnsupported) {
+			if reason := subidUnsupportedReason("/etc/subuid", "/etc/subgid"); reason != nil {
+				return nil, reason
+			}
+		}
 		return nil, errors.Wrapf(err, "failed parsing /etc/sub{u,g}idmap")
 	}
 
