@@ -278,6 +278,33 @@ image runtime. On the other hand, `annotations` is intended to be
 image-specific metadata aligned with the
 [annotations in the image spec](https://github.com/opencontainers/image-spec/blob/main/annotations.md).
 
+#### Built-in annotations
+
+Besides the user-specified ones, stacker also sets the following annotations
+in the manifest of every image it builds:
+
+  * `io.stackeroci.stacker.stacker_version`: the version of stacker that built
+    the image.
+  * `io.stackeroci.stacker.stacker_yaml`: the contents of the stacker.yaml file
+    the image was built from, after substitutions.
+  * `io.stackeroci.stacker.git_version`: the output of `git describe --tags`
+    for the repository that contains the stacker.yaml file, or the commit hash
+    if no tag is reachable, with `-dirty` appended if tracked files have local
+    changes. Not added if the file is not in a git repository.
+
+These are set after the user-specified `annotations`, so a user-specified
+annotation with one of these keys is overwritten.
+
+The `io.stackeroci` prefix can be changed with the `--annotations-namespace`
+flag of `stacker build` and `stacker recursive-build`:
+
+    stacker build --annotations-namespace=com.example
+
+NOTE: the `stacker_yaml` annotation holds the whole file with the substitutions
+applied, including values given via `--substitute` or `--substitute-file`, and
+it is published with the image. Anything sensitive in the file or in those
+values can be read by anyone who can pull the image.
+
 ### `os`
 
 `os` is a user-specified string value indicating which _operating system_ this image is being
